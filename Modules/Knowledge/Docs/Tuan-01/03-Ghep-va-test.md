@@ -1,7 +1,5 @@
 # Ghép code và kiểm thử tuần 1
 
-> Bản tích hợp có [cách chạy riêng](../../../../TUAN-1.md) và [kết quả thực tế](04-Bao-cao.md). Các bước bên dưới là kế hoạch cho repo nhóm.
-
 [Phân công](README.md) / [Hợp đồng web](02-Hop-dong.md) / [Mẫu báo cáo](04-Bao-cao.md)
 
 ## 1. Môi trường đồng nhất

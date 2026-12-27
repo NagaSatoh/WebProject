@@ -12,7 +12,7 @@ return new class extends Migration
             $t->foreignId('parent_id')->nullable()->constrained('knowledge_articles');
         });
         Schema::table('knowledge_article_versions', function (Blueprint $t) {
-            // Chỉ lưu thông tin tham chiếu theo phiên bản. Tệp do Documents giữ.
+            // Chỉ lưu thông tin tham chiếu theo phiên bản. Tệp đính kèm được quản lý riêng.
             $t->longText('context')->nullable();
         });
         Schema::create('knowledge_draft_requests', function (Blueprint $t) {

@@ -4,7 +4,6 @@ namespace Modules\Knowledge\Services;
 
 use App\Models\User;
 use Illuminate\Support\Carbon;
-use Modules\Documents\Services\PrivateSources;
 use Modules\Knowledge\Models\{Article, ArticleVersion};
 use Modules\Knowledge\Policies\ArticlePolicy;
 
@@ -13,7 +12,7 @@ final class DraftReader
     public function __construct(
         private ArticlePolicy $policy,
         private DraftContent $content,
-        private PrivateSources $sources,
+        private AttachmentService $sources,
         private SourceSpans $spans,
     ) {}
 

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('doc_sources', function (Blueprint $t) {
+        Schema::create('knowledge_attachments', function (Blueprint $t) {
             $t->id();
             $t->foreignId('owner_id')->constrained('users');
             $t->string('scope_key', 64);
@@ -16,29 +16,29 @@ return new class extends Migration
             $t->timestamp('revoked_at')->nullable();
             $t->uuid('revoke_key')->nullable();
             $t->string('reason', 200)->nullable();
-            $t->index(['owner_id', 'scope_key']);
+            $t->index(['owner_id', 'scope_key'], 'knw_att_owner_idx');
         });
-        Schema::create('doc_source_versions', function (Blueprint $t) {
+        Schema::create('knowledge_attachment_versions', function (Blueprint $t) {
             $t->id();
-            $t->foreignId('document_id')->constrained('doc_sources');
+            $t->foreignId('attachment_id')->constrained('knowledge_attachments');
             $t->unsignedInteger('revision');
             $t->foreignId('actor_id')->constrained('users');
             $t->uuid('request_key');
             $t->char('fingerprint', 64);
             $t->string('filename', 160);
-            $t->string('mime', 64);
+            $t->string('mime', 128);
             $t->unsignedInteger('bytes');
             $t->char('checksum', 64);
-            $t->longText('payload');
+            $t->uuid('storage_key')->unique('knw_att_storage_uq');
             $t->timestamp('created_at')->useCurrent();
-            $t->unique(['document_id', 'revision']);
-            $t->unique(['actor_id', 'request_key']);
+            $t->unique(['attachment_id', 'revision'], 'knw_att_version_uq');
+            $t->unique(['actor_id', 'request_key'], 'knw_att_request_uq');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('doc_source_versions');
-        Schema::dropIfExists('doc_sources');
+        Schema::dropIfExists('knowledge_attachment_versions');
+        Schema::dropIfExists('knowledge_attachments');
     }
 };

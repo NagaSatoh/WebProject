@@ -1,11 +1,7 @@
 <?php
-// docker compose --profile mysql exec -T app php Modules/Knowledge/Tests/topics.php
 
-require dirname(__DIR__, 3).'/vendor/autoload.php';
-$app = require dirname(__DIR__, 3).'/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-$app->instance('env', 'testing');
-config(['cache.default' => 'array', 'permission.cache.store' => 'array']);
+require __DIR__.'/bootstrap.php';
+requireTestDatabase();
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +22,7 @@ try {
     Permission::firstOrCreate(['name' => 'access Knowledge', 'guard_name' => 'web']);
     $author = User::firstOrCreate(
         ['email' => 'e.author@erp.test'],
-        ['name' => 'Test', 'password' => 'local-test-only-123'],
+        ['name' => 'Test', 'password' => \Illuminate\Support\Str::random(32)],
     );
     $author->givePermissionTo('access Knowledge', 'knowledge.topics.create', 'knowledge.articles.create');
 

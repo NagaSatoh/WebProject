@@ -7,4 +7,7 @@ return [
     'nguoidoc@erp.test' => 'demo',
     'knw.admin@erp.test' => 'demo',
     'admin@example.com' => 'demo',
+    // Chỉ nhận diện phạm vi, không tự cấp quyền đóng góp hay quyền tệp.
+    'sv.knowledge.01@erp.test' => 'demo',
+    'sv.knowledge.02@erp.test' => 'demo',
 ];

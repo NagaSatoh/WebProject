@@ -17,12 +17,13 @@ final class Browser
     public CurlHandle $curl;
     private string $token = '';
 
-    public function __construct(?string $email = null, string $password = 'Demo-local-12345')
+    public function __construct(?string $email = null, ?string $password = null)
     {
         $this->curl = curl_init();
         curl_setopt_array($this->curl, [CURLOPT_COOKIEFILE=>'', CURLOPT_RETURNTRANSFER=>true,
             CURLOPT_TIMEOUT=>15, CURLOPT_PROXY=>'']);
         if ($email) {
+            $password ??= getenv('KNW_TEST_PASSWORD') ?: throw new RuntimeException('Cần KNW_TEST_PASSWORD trên DB thử.');
             $this->get('/login');
             [$status, , $url] = $this->post('/login', compact('email', 'password'));
             if ($status !== 302 || str_ends_with($url, '/login')) {

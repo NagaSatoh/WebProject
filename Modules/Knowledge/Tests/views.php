@@ -10,7 +10,16 @@ require __DIR__.'/bootstrap.php';
 config(['session.driver' => 'array']);
 session()->start();
 Auth::guard()->setUser(new User(['email'=>'view@erp.test']));
-$data = json_decode(file_get_contents(__DIR__.'/../Docs/Tuan-01/mau/man-hinh.json'), true, flags: JSON_THROW_ON_ERROR);
+$topics = [['id'=>12, 'name'=>'Thẻ nhân viên', 'parent_id'=>null]];
+$row = ['id'=>41, 'title'=>'Cấp lại thẻ', 'topic_id'=>12, 'topic_name'=>'Thẻ nhân viên',
+    'status'=>'draft', 'version_number'=>1];
+$key = (string) \Illuminate\Support\Str::uuid();
+$data = [
+    'index'=>['articles'=>[$row], 'parents'=>$topics, 'canCreateTopic'=>true, 'canCreateArticle'=>true, 'topicKey'=>$key],
+    'readerIndex'=>['articles'=>[], 'parents'=>[], 'canCreateTopic'=>false, 'canCreateArticle'=>false],
+    'create'=>['topics'=>$topics, 'idempotencyKey'=>$key],
+    'show'=>['article'=>$row],
+];
 $errors = new ViewErrorBag();
 view()->share('errors', $errors);
 $home = view('knowledge::index', $data['index'])->render();

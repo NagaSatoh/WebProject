@@ -82,7 +82,7 @@ class ArticleService
         }
         $this->checkParent($user, $data, $id, false);
         $render = $this->content->inspect($user, $data, true);
-        $this->spans->check($user, $draft['spans'] ?? [], $render['documents'], false);
+        $this->spans->check($user, $draft['spans'] ?? [], $render['attachments'], false);
 
         return $render + $data;
     }
@@ -138,7 +138,7 @@ class ArticleService
 
             if ($ai) {
                 $context['proposal'] = $ai['proposal'];
-                $context['spans'] = $this->spans->check($user, $ai['spans'], $render['documents'], !$id);
+                $context['spans'] = $this->spans->check($user, $ai['spans'], $render['attachments'], !$id);
             }
             $number = $id ? $base + 1 : 1;
             $article->versions()->create([

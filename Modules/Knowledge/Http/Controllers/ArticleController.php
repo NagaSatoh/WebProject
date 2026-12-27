@@ -7,7 +7,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Modules\Documents\Services\PrivateSources;
+use Modules\Knowledge\Services\AttachmentService;
 use Modules\Knowledge\Http\Requests\StoreArticleRequest;
 use Modules\Knowledge\Policies\ArticlePolicy;
 use Modules\Knowledge\Policies\TopicPolicy;
@@ -18,7 +18,7 @@ class ArticleController
 {
     public function __construct(
         private ArticleService $articles,
-        private PrivateSources $sources,
+        private AttachmentService $sources,
         private TopicService $topics,
     ) {}
 
@@ -60,7 +60,7 @@ class ArticleController
 
         return view('knowledge::articles.create', [
             'draft'=>$draft, 'problem'=>$problem,
-            'documents'=>$problem ? [] : $this->sources->available($user),
+            'attachments'=>$problem ? [] : $this->sources->available($user),
             'choices'=>$this->articles->drafts($user),
             'topics' => $this->topics->writable($request->user()),
             'idempotencyKey' => (string) Str::uuid(),

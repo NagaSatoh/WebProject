@@ -4,11 +4,10 @@ namespace Modules\Knowledge\Services;
 
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
-use Modules\Documents\Services\PrivateSources;
 
 final class SourceSpans
 {
-    public function __construct(private PrivateSources $sources) {}
+    public function __construct(private AttachmentService $sources) {}
 
     // [start, end) tính theo ký tự Unicode của đúng phiên bản UTF-8.
     public function check(User $user, array $spans, array $files, bool $new): array
