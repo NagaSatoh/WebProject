@@ -74,9 +74,12 @@
         }
     });
     if (!upload) return;
-    let key = crypto.randomUUID();
+    // getRandomValues cũng hoạt động trên môi trường HTTP nội bộ của lớp.
+    const newKey = () => crypto.randomUUID?.() ?? '10000000-1000-4000-8000-100000000000'.replace(/[018]/g,
+        digit => (Number(digit) ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(digit) / 4)))).toString(16));
+    let key = newKey();
     function refresh() {
-        key = crypto.randomUUID();
+        key = newKey();
         byId('revoke-panel').hidden = !target.value;
         byId('revoke-panel').open = false;
         byId('why').value = '';
@@ -94,21 +97,21 @@
         const data = requestData();
         data.append('file', file);
         if (target.value) {
-            data.append('document_id', target.value);
+            data.append('attachment_id', target.value);
             data.append('base', target.selectedOptions[0].dataset.base);
         }
         const response = await send(vault.dataset.url, data);
         const row = await response.json();
         const label = document.createElement('label');
         label.className = 'check';
-        label.dataset.document = row.document_id;
+        label.dataset.attachment = row.attachment_id;
         const check = document.createElement('input');
         Object.assign(check, {type:'checkbox', name:'files[]', value:row.id, checked:true});
         label.append(check, document.createTextNode(row.filename + ' · v' + row.revision));
         byId('versions').prepend(label);
-        const option = new Option('#' + row.document_id + ' · ' + row.filename + ' (v' + row.revision + ')', row.document_id);
+        const option = new Option('#' + row.attachment_id + ' · ' + row.filename + ' (v' + row.revision + ')', row.attachment_id);
         option.dataset.base = row.revision;
-        const old = [...target.options].find(o => o.value === String(row.document_id));
+        const old = [...target.options].find(o => o.value === String(row.attachment_id));
         if (old) old.remove();
         target.add(option);
         target.value = input.value = '';
@@ -123,7 +126,7 @@
         data.append('reason', reason);
         await send(vault.dataset.url + '/' + id + '/revoke', data);
         for (const item of byId('versions').querySelectorAll('label')) {
-            if (item.dataset.document === id) item.remove();
+            if (item.dataset.attachment === id) item.remove();
         }
         [...target.options].find(option => option.value === id)?.remove();
         target.value = '';

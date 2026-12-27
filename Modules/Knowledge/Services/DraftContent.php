@@ -11,13 +11,12 @@ use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\Node\Inline\Text;
 use League\CommonMark\Parser\MarkdownParser;
 use League\CommonMark\Renderer\HtmlRenderer;
-use Modules\Documents\Services\PrivateSources;
 use Modules\Knowledge\Models\Article;
 use Modules\Knowledge\Policies\ArticlePolicy;
 
 final class DraftContent
 {
-    public function __construct(private PrivateSources $sources, private ArticlePolicy $policy, private SourceSpans $spans) {}
+    public function __construct(private AttachmentService $sources, private ArticlePolicy $policy, private SourceSpans $spans) {}
 
     public function normalize(array $input): array
     {
@@ -43,7 +42,7 @@ final class DraftContent
         if (preg_match('~^/modules/knowledge/articles/([1-9]\d{0,17})$~D', $url, $m)) {
             return ['article', (int) $m[1]];
         }
-        if (preg_match('~^/modules/documents/sources/versions/([1-9]\d{0,17})$~D', $url, $m)) {
+        if (preg_match('~^/modules/knowledge/attachments/versions/([1-9]\d{0,17})$~D', $url, $m)) {
             return ['file', (int) $m[1]];
         }
         if (strlen($url) <= 2048 && filter_var($url, FILTER_VALIDATE_URL)
@@ -133,11 +132,11 @@ final class DraftContent
 
         return [
             'html'=>(string) (new HtmlRenderer($environment))->renderDocument($tree),
-            'checked'=>$checked, 'documents'=>$files, 'missing'=>$missing,
+            'checked'=>$checked, 'attachments'=>$files, 'missing'=>$missing,
             'unavailable'=>$unavailable || $invalid, 'problem'=>$problem,
             'snapshot'=>[
                 'files'=>$data['files'], 'references'=>$data['references'], 'parent_id'=>$data['parent_id'],
-                'sources'=>array_map(fn ($v) => ['document_id'=>(int) $v->document_id,
+                'sources'=>array_map(fn ($v) => ['attachment_id'=>(int) $v->attachment_id,
                     'revision'=>(int) $v->revision, 'version_id'=>(int) $v->id], array_values($files)),
                 'required'=>$required, 'missing'=>$missing,
             ],

@@ -1,5 +1,5 @@
 <?php
-// Chỉ chạy trên DB riêng knw_test_*. Xem KNW-MF-01.md.
+// Chỉ chạy trên DB riêng knw_test_*.
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -10,13 +10,22 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 require __DIR__.'/http_client.php';
 
-const DOC = '/modules/documents/sources', PREVIEW = ARTICLE.'/preview';
+const ATTACHMENTS = HOME.'/attachments', PREVIEW = ARTICLE.'/preview';
 $actor = User::whereEmail('tacgia@erp.test')->sole();
 $writer = new Browser($actor->email);
 $reader = new Browser('nguoidoc@erp.test');
+$student = User::updateOrCreate(['email'=>'sv.knowledge.01@erp.test'], [
+    'name'=>'SV Knowledge', 'password'=>$studentPassword = Str::random(32),
+]);
+$student->syncPermissions(['access Knowledge']);
+$studentBrowser = new Browser($student->email, $studentPassword);
+[$studentStatus, $studentPage] = $studentBrowser->get(HOME);
+verify($studentStatus === 200 && !str_contains($studentPage, 'Soạn bài')
+    && $studentBrowser->get(FORM)[0] === 403 && $studentBrowser->get(HOME.'/examples')[0] === 200,
+    'K-CA2 sinh viên chỉ có quyền vào module, không tự nhận quyền viết');
 $password = Str::random(32);
 $other = User::updateOrCreate(['email'=>'e.author@erp.test'], ['name'=>'Test', 'password'=>$password]);
-$other->syncPermissions(['access Knowledge', 'knowledge.articles.create', 'access Documents', 'documents.sources.manage']);
+$other->syncPermissions(['access Knowledge','knowledge.articles.create']);
 $stranger = new Browser($other->email, $password);
 $service = app(ArticleService::class);
 $id = substr(uuid(), 0, 8);
@@ -40,20 +49,22 @@ verify($writer->post(ARTICLE, $data)[2] === LOCAL.HOME, 'M04 vẫn lưu khi thi�
 $root = Article::whereIdempotencyKey($data['idempotency_key'])->sole();
 $path = ARTICLE.'/'.$root->id;
 verify($root->versions()->sole()->context['missing'] && str_contains($writer->get($path)[1], 'Cần bổ sung nguồn'), 'M04 lưu và hiển thị cờ thiếu');
+[$code,$form] = $writer->get(FORM);
+verify($code === 200 && str_contains($form, 'id="upload"') && str_contains($form, ATTACHMENTS), 'K-CA2 upload ngay trong Knowledge');
 $bytes = "Thẻ mới\nĐến quầy hướng dẫn nhận thẻ.\n";
 $file = fn ($text, $name='Noi-quy.md') => new CURLStringFile($text, $name, 'text/plain');
 $upload = ['file'=>$file($bytes), 'idempotency_key'=>uuid()];
-verify($writer->json(DOC, ['file'=>$file($bytes, 'file.exe')]+$upload, true)[0] === 422
-    && $reader->json(DOC, $upload, true)[0] === 403, 'M05 loại tệp sai và người đọc bị chặn');
-[$code,$raw] = $writer->json(DOC, $upload, true);
+verify($writer->json(ATTACHMENTS, ['file'=>$file($bytes, 'file.exe')]+$upload, true)[0] === 422
+    && $reader->json(ATTACHMENTS, $upload, true)[0] === 403, 'M05 loại tệp sai và người đọc bị chặn');
+[$code,$raw] = $writer->json(ATTACHMENTS, $upload, true);
 verify($code === 200, "M06 tải tệp riêng HTTP $code");
 $v = json_decode($raw);
-$url = DOC.'/versions/'.$v->id;
+$url = ATTACHMENTS.'/versions/'.$v->id;
 verify($v->revision == 1 && $writer->get($url)[1] === $bytes
-    && json_decode($writer->json(DOC, $upload, true)[1])->id == $v->id
-    && $writer->json(DOC, ['file'=>$file('Khác')]+$upload,true)[0] === 409, 'M06 tải đúng byte và chống lặp tệp');
+    && json_decode($writer->json(ATTACHMENTS, $upload, true)[1])->id == $v->id
+    && $writer->json(ATTACHMENTS, ['file'=>$file('Khác')]+$upload,true)[0] === 409, 'M06 tải đúng byte và chống lặp tệp');
 verify($reader->get($url)[0] === 403 && $stranger->get($url)[0] === 404
-    && !str_contains($stranger->get(FORM)[1],'Noi-quy.md'), 'M07 quyền tệp theo chủ sở hữu kể cả người có quyền Documents');
+    && !str_contains($stranger->get(FORM)[1],'Noi-quy.md'), 'M07 quyền tệp theo chủ sở hữu kể cả tác giả khác');
 $refs = ['files'=>[$v->id], 'references'=>"https://example.org/guide\n".$url];
 $revise = $refs + ['base'=>1, 'reason'=>'Gắn nguồn', 'idempotency_key'=>uuid()] + $data;
 [$code,$html] = $writer->json($path.'/preview', $revise);
@@ -104,33 +115,34 @@ $aiV2 = $service->revise($actor, $ai->id,['base'=>1,'reason'=>'Biên tập','ide
 verify($ai->status === 'draft' && $aiV2->versions()->count() === 2
     && $aiV2->versions()->where('version_number',2)->sole()->context['spans'][0]['sha256'] === $spans[0]['sha256']
     && $reader->get(ARTICLE.'/'.$ai->id)[0] === 404, 'M17 đề nghị chỉ tạo nháp và giữ source spans');
-$next = ['document_id'=>$v->document_id, 'base'=>1, 'file'=>$file('Phiên bản hai', 'moi.txt'), 'idempotency_key'=>uuid()];
-[$code,$response] = $writer->json(DOC, $next, true);
+$next = ['attachment_id'=>$v->attachment_id, 'base'=>1, 'file'=>$file('Phiên bản hai', 'moi.txt'), 'idempotency_key'=>uuid()];
+[$code,$response] = $writer->json(ATTACHMENTS, $next, true);
 $second = json_decode($response);
 verify($code === 200 && $second->revision == 2 && $writer->get($url)[1] === $bytes
-    && $writer->get(DOC.'/versions/'.$second->id)[1] === 'Phiên bản hai'
+    && $writer->get(ATTACHMENTS.'/versions/'.$second->id)[1] === 'Phiên bản hai'
     && str_contains($writer->get($path)[1], 'Đã có v2')
-    && $writer->json(DOC, ['idempotency_key'=>uuid()]+$next,true)[0] === 409, 'M18 ghim đúng phiên bản cũ khi có tệp mới');
+    && $writer->json(ATTACHMENTS, ['idempotency_key'=>uuid()]+$next,true)[0] === 409, 'M18 ghim đúng phiên bản cũ khi có tệp mới');
 verify($blocked(fn () => $service->acceptSuggestion($actor,['idempotency_key'=>uuid()]+$aiInput,$spans,uuid(),true)),
     'M19 phát hiện nguồn AI thay đổi trước khi áp dụng');
-$module = DB::table('system_modules')->where('code','Documents');
+$module = DB::table('system_modules')->where('code','Knowledge');
 $enabled = $module->value('enabled');
-verify((bool) $enabled, 'M20 có cấu hình Documents');
+verify((bool) $enabled, 'M20 có cấu hình Knowledge');
 $before = snapshot();
 try {
     $module->update(['enabled'=>false]);
-    verify($writer->get($url)[0] === 404 && str_contains($writer->get($path)[1], 'Documents đang tắt')
-        && $writer->json(ARTICLE, ['idempotency_key'=>uuid()]+$refs+$data)[0] === 422
-        && $before === snapshot(), 'M20 tắt Documents báo rõ và không ghi sai');
+    verify($writer->get($url)[0] === 404 && $writer->get($path)[0] === 404
+        && $writer->json(ATTACHMENTS,$upload,true)[0] === 404
+        && $writer->json(ARTICLE, ['idempotency_key'=>uuid()]+$refs+$data)[0] === 404
+        && $before === snapshot(), 'M20 tắt Knowledge chặn bài và mọi thao tác tệp');
 } finally {
     $module->update(['enabled'=>$enabled]);
 }
 verify($writer->get($url)[1] === $bytes, 'M20 khôi phục đọc nguồn');
-$revoke = DOC.'/'.$v->document_id.'/revoke';
+$revoke = ATTACHMENTS.'/'.$v->attachment_id.'/revoke';
 $action = ['reason'=>'Hết hiệu lực','idempotency_key'=>uuid()];
 verify($stranger->json($revoke, $action)[0] === 404 && $writer->json($revoke,$action)[0] === 204
     && $writer->json($revoke,$action)[0] === 204 && $writer->get($url)[0] === 404
-    && $writer->get(DOC.'/versions/'.$second->id)[0] === 404, 'M21 thu hồi mọi phiên bản và gửi lặp');
+    && $writer->get(ATTACHMENTS.'/versions/'.$second->id)[0] === 404, 'M21 thu hồi mọi phiên bản và gửi lặp');
 $html = $writer->get($path)[1];
 verify(!str_contains($html, 'Noi-quy.md') && str_contains($html,'Cần bổ sung nguồn')
     && $writer->json(PREVIEW,$refs+$data)[0] === 422 && $writer->json(ARTICLE,$refs+$data)[0] === 422

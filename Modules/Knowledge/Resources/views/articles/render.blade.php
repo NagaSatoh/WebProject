@@ -6,10 +6,10 @@
     @if ($article['unavailable'])
         <p class="error">{{ $article['problem'] ?? 'Có nguồn đã thu hồi hoặc không còn quyền truy cập. Hãy kiểm tra và cập nhật bài.' }}</p>
     @endif
-    @if (!$article['documents'] && !$article['checked']) <small>Chưa có nguồn khả dụng.</small> @endif
-    @foreach ($article['documents'] as $file)
+    @if (!$article['attachments'] && !$article['checked']) <small>Chưa có nguồn khả dụng.</small> @endif
+    @foreach ($article['attachments'] as $file)
         <div class="row">
-            <a class="grow" href="{{ route('modules.documents.sources.download', $file->id) }}">{{ $file->filename }} · v{{ $file->revision }}</a>
+            <a class="grow" href="{{ route('modules.knowledge.attachments.download', $file->id) }}">{{ $file->filename }} · v{{ $file->revision }}</a>
             <small>{{ number_format($file->bytes / 1024, 1, ',', '.') }} KiB · Riêng tư</small>
             @if ($file->revision != $file->latest) <span class="tag warn">Đã có v{{ $file->latest }}</span> @endif
         </div>

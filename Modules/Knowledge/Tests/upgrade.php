@@ -31,7 +31,8 @@ DB::table('knowledge_article_versions')->insert([
     'article_id'=>$article, 'version_number'=>1, 'editor_id'=>$user->id, 'title'=>'Bài cũ', 'content'=>'Giữ nguyên tuần 1',
 ]);
 verify(Artisan::call('migrate', ['--force'=>true]) === 0, 'K14 chạy migration còn lại');
-verify(Schema::hasTable('doc_source_versions') && Schema::hasTable('knowledge_draft_requests')
+verify(Schema::hasTable('knowledge_attachment_versions') && Schema::hasTable('knowledge_attachments')
+    && Schema::hasTable('knowledge_draft_requests')
     && DB::table('knowledge_articles')->find($article)->parent_id === null
     && DB::table('knowledge_article_versions')->where('article_id',$article)->sole()->content === 'Giữ nguyên tuần 1',
     'K14 nâng cấp MF01 giữ nguyên bản nháp cũ');

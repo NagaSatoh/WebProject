@@ -2,20 +2,20 @@
 
 **Kết luận kỹ thuật** · Đã chạy các tình huống K01–K16 với cấu hình demo. K01–K15 đạt trong phạm vi tuần 1. K16 đạt hành vi kiểm tra trên máy, chờ nhóm xác nhận nguồn đơn vị và chính sách Super Admin. Kết quả chưa thay thế xác nhận nghiệp vụ, thử chéo hay chữ ký của nhóm.
 
-[Bắt đầu demo](../../../../TUAN-1.md) · [Phân công](README.md) · [Ca thử gốc](03-Ghep-va-test.md) · [Khai báo thay đổi](../../CUSTOMIZATION.md)
+[Phân công](README.md) · [Ca thử gốc](03-Ghep-va-test.md) · [Khai báo thay đổi](../../CUSTOMIZATION.md)
 
 ## Bản đã kiểm tra
 
-- Nền `WebProject-copy` tại `9d1c9b3`. D lấy từ các file đang làm trong nhánh `codex/knw-t1-d-chu-de` trên nền `4ad1f4f`. Bản ghép riêng `integration/knowledge-tuan-1`. Không có commit tích hợp hoặc PR chính thức được tạo.
+- Nền `WebProject-copy` tại `9d1c9b3`. D lấy từ các file đang làm trong nhánh `codex/knw-t1-d-chu-de` trên nền `4ad1f4f`. Bản ghép riêng `integration/knowledge-tuan-1`. Kết quả dưới đây thuộc phiên bản tuần 1.
 - Docker cô lập, PHP 8.3.38, Laravel 13.46.0. Cài mới toàn bộ và thử nâng cấp từ dữ liệu thực hành giả lập. Cơ sở dữ liệu riêng cho từng lần chạy. Trình duyệt Edge 159, bản demo MySQL, độ rộng 1280, 375 và 320 px.
 - Người thực hiện demo của nhóm, ngày báo cáo trên lớp, người thử chéo và liên kết PR chưa được cung cấp. Không suy đoán tác giả các file từ một commit tổng hợp.
 
 | Hệ quản trị | Kết quả | Bằng chứng |
 |---|---|---|
-| MySQL 8.0.46 | Cài mới, nâng cấp, kiểm tra quyền, giao dịch, HTTP và 580 phép kiểm tra vùng thực hành đều qua | [Nhật ký MySQL](bang-chung/mysql.txt) |
-| PostgreSQL 15.20 | Cùng phạm vi, đều qua | [Nhật ký PostgreSQL](bang-chung/pgsql.txt) |
-| SQL Server 2022 Developer 16.00.4335 | Cùng phạm vi sau sửa tương thích, đều qua | [Nhật ký SQL Server](bang-chung/sqlsrv.txt) |
-| SQLite 3.40.1 | Thử riêng dịch vụ chủ đề trong RAM, bỏ qua hai tiến trình | [Nhật ký SQLite](bang-chung/sqlite.txt) |
+| MySQL 8.0.46 | Cài mới, nâng cấp, kiểm tra quyền, giao dịch, HTTP và 580 phép kiểm tra vùng thực hành đều qua | Lưu tại PR #2 |
+| PostgreSQL 15.20 | Cùng phạm vi, đều qua | Lưu tại PR #2 |
+| SQL Server 2022 Developer 16.00.4335 | Cùng phạm vi sau sửa tương thích, đều qua | Lưu tại PR #2 |
+| SQLite 3.40.1 | Thử riêng dịch vụ chủ đề trong RAM, bỏ qua hai tiến trình | Lưu tại PR #2 |
 
 Bộ test D dùng lớp thay thế cho phạm vi, chính sách và nhật ký để mô phỏng các nhánh khó. Các test tích hợp dùng lớp thật của bản ghép với tài khoản local. HTTP sử dụng phiên đăng nhập, CSRF bật, dữ liệu thử và máy chủ web cùng DB. 580 phép kiểm tra thuộc `tests/Training/verify.php` của toàn ERP, tách riêng với 16 ca Knowledge.
 
@@ -50,20 +50,11 @@ Bộ test D dùng lớp thay thế cho phạm vi, chính sách và nhật ký đ
 | K15 | Đạt | POST không có CSRF trả 419. Gửi bằng form thật tạo được chủ đề. |
 | K16 | Đạt kỹ thuật, chờ G0 | Tài khoản có quyền nhưng thiếu đơn vị nhận 403. Super Admin thử riêng không có quyền trực tiếp không thấy nháp người khác và không tạo được chủ đề. Chưa có xác nhận chính thức về ngoại lệ. |
 
-## Ảnh và kịch bản
-
-[Danh sách của tác giả](bang-chung/danh-sach.png) · [Trang đọc trên màn hình hẹp](bang-chung/bai-viet.png) · [Trang của người chỉ đọc](bang-chung/nguoi-doc.png)
+## Kịch bản
 
 Trên Edge, đã tạo “Hành chính” và “Thẻ nhân viên”, nhập bài cấp lại thẻ, dùng Tab và Enter để lưu, tải lại trang và đọc nháp v1. Đăng xuất rồi dùng tài khoản người đọc, kiểm tra danh sách trống và URL trả 404. Không phát hiện cuộn ngang ở ba độ rộng đã thử trên trang danh sách.
 
-## Cách chạy lại
-
-Dùng môi trường PHP CLI của ERP với các extension DB, curl và pcntl. Chuẩn bị các DB local dùng một lần có tên bắt đầu bằng `knw_test_`. Không chạy bộ tạo fixture trên DB thật. Từ thư mục gốc, chạy từng script bằng tiến trình riêng.
-
-1. DB trống thứ nhất dành cho `php Modules/Knowledge/Tests/topics.php --mysql`, thay cờ bằng `--pgsql` hoặc `--sqlsrv` cho driver tương ứng. Không có cờ sẽ chạy SQLite trong RAM. DB trống thứ hai dành cho `php Modules/Knowledge/Tests/upgrade.php`.
-2. DB trống thứ ba dùng `APP_ENV=local`, `APP_DEBUG=false`, `APP_URL=http://127.0.0.1:8123`, khóa ứng dụng mới, cache array và phiên file. Chạy `php artisan migrate --seed`. Trong `Modules/Knowledge/Tests` chạy bằng PHP các file `routes.php`, `views.php`, `access.php`, `topics_integration.php`, `drafts.php`, `demo_accounts.php`, `transactions.php`.
-3. Ở thư mục gốc chạy `PHP_CLI_SERVER_WORKERS=3 php -S 127.0.0.1:8123 -t public` trong container Linux. Tại tiến trình khác có cùng cấu hình và DB, chạy `php Modules/Knowledge/Tests/week1_http.php`. Script ghi dữ liệu thử và tạm tắt module trong DB riêng. Kết thúc phải thấy dòng PASS HTTP kèm driver.
-4. Chạy `php tests/Training/verify.php`. Đối chiếu dòng kết quả cuối với nhật ký kèm theo. Các test không yêu cầu dịch vụ model.
+Hướng dẫn chạy bản hiện tại ở [khai báo Knowledge](../../CUSTOMIZATION.md).
 
 ## Phần cần xác nhận trước khi nộp chính thức
 
