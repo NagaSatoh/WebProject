@@ -1,0 +1,183 @@
+PHP 8.3.38 (cli) (built: Dec 19 2026 02:28:29) (NTS)
+Laravel Framework 13.46.0
+PASS K14 DB thử trống
+PASS K14 cài lõi
+PASS K14 cài bốn migration tuần 1
+PASS K14 chạy migration còn lại
+PASS K14 nâng cấp MF01 giữ nguyên bản nháp cũ
+PASS K14 knowledge_audits
+PASS K14 knowledge_topics
+PASS K14 knowledge_articles
+PASS K14 knowledge_article_versions
+PASS K14 training_records 1 → 1 và giữ nguyên nội dung
+
+   INFO  Nothing to migrate.  
+
+   INFO  Seeding database.  
+
+Đã tạo tacgia@erp.test
+Đã tạo nguoidoc@erp.test
+----- routes -----
+PASS K01 có 9 route nghiệp vụ và 8 route mẫu
+PASS K01 một trang chính
+PASS K01 K02 K13 index
+PASS K01 K02 K13 topics.store
+PASS K01 K02 K13 articles.create
+PASS K01 K02 K13 articles.preview
+PASS K01 K02 K13 articles.edit
+PASS K01 K02 K13 articles.editPreview
+PASS K01 K02 K13 articles.update
+PASS K01 K02 K13 articles.store
+PASS K01 K02 K13 articles.show
+PASS K01 K02 K13 examples.index
+----- views -----
+PASS K03 K15 chủ đề, khóa và CSRF
+PASS K10 ẩn thao tác ngoài quyền
+PASS K03 cây rỗng
+PASS K06 khóa hỏng được cấp lại
+PASS K12 escape và giữ định dạng
+----- access -----
+OK: tác giả tạo được chủ đề
+OK: tác giả soạn được bài
+OK: người đọc không tạo được chủ đề
+OK: người đọc không soạn được bài
+OK: thu hồi quyền có hiệu lực
+----- topics -----
+T1-D | sqlite 3.40.1 | PHP 8.3.38 | Laravel 13.46.0 | scope, policy, audit và route thử riêng
+PASS K14 cài mới, gỡ, nâng cấp | training_records 1 -> 1
+PASS K13 POST khi tắt Knowledge trả 404, không ghi dữ liệu
+PASS K03 cây rỗng, Hành chính > Thẻ nhân viên, form, kiểm tra trường và nhật ký
+PASS K07 gửi lặp | K08 xung đột 409
+PASS K04 cha thiếu, ngừng, chu trình, khóa ngoại
+PASS K11 lọc theo mục đích, thu hồi quyền 403, khác phạm vi 404
+PASS rollback khi ghi nhật ký lỗi | 2 chủ đề, 2 sự kiện
+PASS K07 phân biệt người tạo và đơn vị
+PASS K03 cây ba cấp, thử lại sau rollback | K04, K11 cô lập nhánh
+SKIP K07 đồng thời (cần DB máy chủ thử riêng và pcntl)
+----- topics_integration -----
+OK: gửi lặp không nhân đôi
+OK: tạo được chủ đề con
+OK: chủ đề có trong danh sách
+OK: khóa trùng khác dữ liệu trả 409
+----- drafts -----
+OK: lưu được nháp v1
+OK: gửi lặp không nhân đôi
+OK: tác giả thấy nháp
+OK: người đọc không thấy nháp trong danh sách
+OK: người đọc mở nháp bị 404
+----- transactions -----
+PASS K09 rollback knowledge_article_versions
+PASS K09 rollback knowledge_audits
+PASS K11 lọc quyền viết riêng trên chủ đề 6
+PASS K11 không trả kết quả cũ hoặc ghi trái quyền
+PASS K11 không trả kết quả cũ hoặc ghi trái quyền
+PASS K11 lọc quyền viết riêng trên chủ đề 5
+PASS K11 không trả kết quả cũ hoặc ghi trái quyền
+PASS K11 không trả kết quả cũ hoặc ghi trái quyền
+----- week1_http -----
+PASS K01 hai trang chạy
+PASS K02 khách và người thiếu quyền
+PASS K15 thiếu CSRF
+PASS K15 có CSRF
+PASS K03 tạo con
+PASS K03 cây và form soạn
+PASS K06 lỗi và giữ form title
+PASS K06 lỗi và giữ form status
+PASS K06 lỗi và giữ form author_id
+PASS K06 lỗi và giữ form created_by
+PASS K06 lỗi và giữ form topic_id
+PASS K06 lỗi và giữ form content
+PASS K06 UUID /modules/knowledge/topics
+PASS K06 UUID /modules/knowledge/articles
+PASS K06 trường thừa tạo chủ đề
+PASS K05 lưu v1
+PASS K05 đúng tác giả, v1, chủ đề và nhật ký
+PASS K12 HTML, tiếng Việt, khoảng trắng và xuống dòng
+PASS K07 gửi lặp tuần tự
+PASS K08 409 giữ nguyên bản ghi
+PASS K07 POST /modules/knowledge/topics
+PASS K07 POST /modules/knowledge/topics
+PASS K07 hai phiên đồng thời /modules/knowledge/topics
+PASS K07 POST /modules/knowledge/articles
+PASS K07 POST /modules/knowledge/articles
+PASS K07 hai phiên đồng thời /modules/knowledge/articles
+PASS K10 K16 không xem nháp người khác qua danh sách và URL
+PASS K10 K16 không xem nháp người khác qua danh sách và URL
+PASS K10 K16 không xem nháp người khác qua danh sách và URL
+PASS K16 thiếu đơn vị và Super Admin không có quyền trực tiếp
+PASS K04 cha ngừng, ẩn con và chặn tạo lại
+PASS K11 cha ngừng trong lúc đang soạn, chặn cả gửi lặp
+PASS K11 khác đơn vị
+PASS K11 mất quyền thao tác trả 403, URL nháp trả 404
+PASS K13 có cấu hình Knowledge đang bật
+PASS K13 tắt module chặn GET, POST và mẫu
+PASS K13 đã khôi phục module
+PASS HTTP mysql
+----- mf01 -----
+PASS M01 xem trước an toàn, đủ 4 cấu trúc, thiếu nguồn, không ghi
+PASS M02 chặn link hoặc ảnh 0
+PASS M02 chặn link hoặc ảnh 1
+PASS M02 chặn link hoặc ảnh 2
+PASS M02 chặn link hoặc ảnh 3
+PASS M02 chặn link hoặc ảnh 4
+PASS M02 chặn link hoặc ảnh 5
+PASS M02 chặn link hoặc ảnh 6
+PASS M03 chặn URL sai và giả mạo nguồn AI
+PASS M04 vẫn lưu khi thiếu nguồn
+PASS M04 lưu và hiển thị cờ thiếu
+PASS M05 loại tệp sai và người đọc bị chặn
+PASS M06 tải tệp riêng HTTP 200
+PASS M06 tải đúng byte và chống lặp tệp
+PASS M07 quyền tệp theo chủ sở hữu kể cả người có quyền Documents
+PASS M08 kiểm tra link ngoài và nội bộ, có nguồn
+PASS M09 bổ sung v2, gửi lại, xung đột và phiên bản cũ
+PASS M10 lịch sử, lý do và audit
+PASS M11 tạo bài con có link về cha
+PASS M12 chặn vòng lặp
+PASS M12 chặn vòng lặp
+PASS M13 tìm trong nội dung mới nhất
+PASS M14 KNW-AC-01 tìm, URL, lịch sử và sửa khác người
+PASS M14 KNW-AC-01 tìm, URL, lịch sử và sửa khác người
+PASS M15 chặn liên kết bài, phiên bản, tệp và bài cha ngoài quyền
+PASS M16 yêu cầu xác nhận và vị trí trích dẫn đúng
+PASS M17 đề nghị chỉ tạo nháp và giữ source spans
+PASS M18 ghim đúng phiên bản cũ khi có tệp mới
+PASS M19 phát hiện nguồn AI thay đổi trước khi áp dụng
+PASS M20 có cấu hình Documents
+PASS M20 tắt Documents báo rõ và không ghi sai
+PASS M20 khôi phục đọc nguồn
+PASS M21 thu hồi mọi phiên bản và gửi lặp
+PASS M22 sau thu hồi ẩn nguồn và đề nghị AI, chặn liên kết lại
+PASS MF01 mysql
+----- mf01_race -----
+PASS M23 hai phiên sửa v1, chỉ một v2 và một lỗi 409
+PASS M24 lỗi audit khi sửa, hoàn tác cả phiên bản lẫn mã yêu cầu
+PASS M24 gửi lại thành công sau khi khắc phục
+PASS: AI domain + version/queue/ACL/routes
+PASS: Accounting domain + version/queue/ACL/routes
+PASS: CRM domain + version/queue/ACL/routes
+PASS: Dashboard domain + version/queue/ACL/routes
+PASS: Discuss domain + version/queue/ACL/routes
+PASS: Documents domain + version/queue/ACL/routes
+PASS: Ecommerce domain + version/queue/ACL/routes
+PASS: EmailMarketing domain + version/queue/ACL/routes
+PASS: Employees domain + version/queue/ACL/routes
+PASS: Helpdesk domain + version/queue/ACL/routes
+PASS: Inventory domain + version/queue/ACL/routes
+PASS: Invoicing domain + version/queue/ACL/routes
+PASS: Knowledge domain + version/queue/ACL/routes
+PASS: Manufacturing domain + version/queue/ACL/routes
+PASS: POS domain + version/queue/ACL/routes
+PASS: Planning domain + version/queue/ACL/routes
+PASS: Project domain + version/queue/ACL/routes
+PASS: Purchase domain + version/queue/ACL/routes
+PASS: Sales domain + version/queue/ACL/routes
+PASS: Sign domain + version/queue/ACL/routes
+PASS: Studio domain + version/queue/ACL/routes
+PASS: Subscriptions domain + version/queue/ACL/routes
+PASS: Timesheets domain + version/queue/ACL/routes
+PASS: Website domain + version/queue/ACL/routes
+PASS: 580 assertions; no external HTTP; test data rolled back.
+GET ?q=MF01 | mysql | 7 articles | 100 sessions / 2 users | HTTP+ACL OK 100/100 | <5s 100/100 | p50 0.253s | p90 0.523s | max 0.666s
+PASS M25 100 phiên trên hai tài khoản thử, không dùng làm SLA
+PASS SUITE mysql
