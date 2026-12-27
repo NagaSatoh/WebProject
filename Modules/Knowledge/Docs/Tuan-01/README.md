@@ -1,5 +1,7 @@
 # Phân công Knowledge tuần 1
 
+> Đây là kế hoạch phân công gốc. Xem [kết quả chạy của bản ghép](04-Bao-cao.md) và [hướng dẫn demo](../../../../TUAN-1.md). Thông tin cá nhân, lịch và PR do nhóm xác nhận.
+
 **Buổi demo** diễn ra ngày ____ lúc ____ . **Buổi ghép thử** ngày ____ lúc ____ . **Nhánh đích do Leader chỉ định** ____ . **Commit nền cả nhóm cùng dùng** ____ .
 
 Mỗi bạn ghi tên vào một hàng. Ngày 1–7 là ngày tương đối trong tuần của nhóm. “Hạn PR” là lúc mở yêu cầu ghép mã trên GitHub để người khác xem và thử. Nhóm có thể mở PR nháp sớm hơn.

@@ -1,0 +1,12 @@
+T1-D | pgsql 15.20 | PHP 8.3.38 | Laravel 13.46.0 | scope, policy, audit và route thử riêng
+PASS K14 cài mới, gỡ, nâng cấp | training_records 1 -> 1
+PASS K13 POST khi tắt Knowledge trả 404, không ghi dữ liệu
+PASS K03 cây rỗng, Hành chính > Thẻ nhân viên, form, kiểm tra trường và nhật ký
+PASS K07 gửi lặp | K08 xung đột 409
+PASS K04 cha thiếu, ngừng, chu trình, khóa ngoại
+PASS K11 lọc theo mục đích, thu hồi quyền 403, khác phạm vi 404
+PASS rollback khi ghi nhật ký lỗi | 2 chủ đề, 2 sự kiện
+PASS K07 phân biệt người tạo và đơn vị
+PASS K03 cây ba cấp, thử lại sau rollback | K04, K11 cô lập nhánh
+PASS K07 hai tiến trình pgsql cùng khóa, một ID và một sự kiện
+PASS K08 hai tiến trình pgsql cùng khóa khác tên, một lần tạo và một lỗi 409

@@ -1,0 +1,3 @@
+# Nguồn riêng cho KNW-MF-01
+
+Theo ranh giới dữ liệu trong [yêu cầu chung](../../REQUIREMENTS.md), mục 7 và KNW-RQ-CORE-01 trong [Knowledge](../Knowledge/REQUIREMENTS.md), mục 11–12 trong [Documents](REQUIREMENTS.md) và [Odoo Documents](https://www.odoo.com/documentation/18.0/applications/productivity/documents.html). Documents quản lý tệp, phiên bản bất biến, tải riêng và thu hồi. Chỉ cung cấp phần tích hợp phục vụ KNW-FR-01. Chờ G0 chốt ACL, hạn mức, loại tệp và chính sách lưu giữ. Hai module dùng chung phạm vi demo cục bộ. Migration bổ sung riêng. Leader cần review trước khi tích hợp. Xem [kế hoạch kiểm thử và khôi phục](../../KNW-MF-01.md).

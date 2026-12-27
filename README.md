@@ -1,5 +1,7 @@
 # ERP Core
 
+> **Bản Knowledge KNW-MF-01** · [Cách chạy, tài khoản và đối chiếu yêu cầu](KNW-MF-01.md) · [Bằng chứng](Modules/Knowledge/Docs/MF01/). Dùng `Chay-MF01.cmd` ở cổng 8182 và `Kiem-tra-MF01.cmd` để kiểm thử riêng. Hướng dẫn chung của ERP ở dưới.
+
 **Trước khi phát triển:** đọc [Hướng dẫn kỹ thuật custom ERP.Core](CUSTOMIZATION_GUIDE.md). Thành viên làm trên fork; chỉ Leader được ghi và tích hợp vào repo gốc.
 
 Bộ yêu cầu nghiệp vụ cho 24 phân hệ, gồm 168 main flow (120 nghiệp vụ + 48 AI tự build model): [mục lục yêu cầu ERP](REQUIREMENTS.md). Mỗi phân hệ lưu một file REQUIREMENTS.md riêng trong Modules.

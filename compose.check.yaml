@@ -1,0 +1,45 @@
+# Chỉ dùng để test, chạy với project ID ngẫu nhiên do Kiem-tra-MF01.cmd tạo.
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: knw_test_suite
+      MYSQL_USER: review
+      MYSQL_PASSWORD: test_only
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysql", "-ureview", "-ptest_only", "knw_test_suite", "-e", "SELECT 1"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  verify:
+    image: knowledge-mf01-app:latest
+    pull_policy: never
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:8250
+      KNW_REQUIRE_SOURCES: "true"
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_DATABASE: knw_test_suite
+      DB_USERNAME: review
+      DB_PASSWORD: test_only
+      BCRYPT_ROUNDS: 5
+      CACHE_STORE: array
+      SESSION_DRIVER: file
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        php -r 'echo "APP_KEY=base64:".base64_encode(random_bytes(32)).PHP_EOL;' > .env
+        exec sh Modules/Knowledge/Tests/run_mf01.sh --load
+networks:
+  default:
+    internal: true
